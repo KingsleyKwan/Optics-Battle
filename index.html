@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="description" content="Optics Battle 光學戰場 — 圓形光學解謎與育成射擊遊戲 Demo。運用三稜鏡、凸凹透鏡、單面鏡與六角鏡折射白光，以顏色吸收原理擊敗怪獸！" />
+  <title>Optics Battle · 光學戰場 Demo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230d121c' stroke='%2338bdf8' stroke-width='3'/%3E%3Cpolygon points='32,14 16,46 48,46' fill='rgba(248,250,252,0.22)' stroke='%23f8fafc' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active" aria-label="主頁">
+      <header class="home-header">
+        <div class="currency-bar">
+          <div class="currency-chip" title="光學代幣（用於升級電筒及鏡片）">
+            <span class="chip-dot chip-coin"></span>
+            <span id="home-coins" class="mono">0</span>
+          </div>
+          <div class="currency-chip" title="稜鏡結晶（用於抽蛋）">
+            <span class="chip-dot chip-gem"></span>
+            <span id="home-gems" class="mono">0</span>
+          </div>
+          <button id="btn-sound-home" class="icon-btn" aria-label="切換音效" title="音效開關">🔊</button>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <div class="hero-block">
+          <div class="prism-emblem" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="84" height="84">
+              <circle cx="60" cy="60" r="54" fill="#0d121c" stroke="#334155" stroke-width="2.5"/>
+              <line x1="10" y1="60" x2="48" y2="60" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="68" y1="54" x2="108" y2="34" stroke="#ff3b4e" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="69" y1="58" x2="111" y2="52" stroke="#ffd43b" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="69" y1="62" x2="111" y2="68" stroke="#2ee67a" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="68" y1="66" x2="107" y2="86" stroke="#38a8ff" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="60,38 42,74 78,74" fill="rgba(226,232,240,0.22)" stroke="#f8fafc" stroke-width="2"/>
+            </svg>
+          </div>
+          <h1 class="hero-title">OPTICS BATTLE</h1>
+          <p class="hero-subtitle">光學戰場 · 圓形光譜折射 Demo</p>
+          <p class="hero-desc">轉動圓周白光電筒，佈置鏡片與稜鏡色散光束，喺斷電前以顏色吸收原理消滅怪獸。</p>
+        </div>
+
+        <div class="mode-stack">
+          <button id="btn-go-challenge" class="mode-card mode-challenge">
+            <div class="mode-card-top">
+              <span class="mode-kicker">CHALLENGE · 100 關解謎</span>
+              <span id="home-challenge-progress" class="mode-stat mono">0 / 12 試玩關</span>
+            </div>
+            <h2 class="mode-card-title">挑戰模式</h2>
+            <p class="mode-card-desc">系統固定派鏡、零數值差距，純考光路推理與開關電筒節奏。</p>
+          </button>
+
+          <button id="btn-go-story" class="mode-card mode-story">
+            <div class="mode-card-top">
+              <span class="mode-kicker">STORY · 育成 × 抽蛋</span>
+              <span id="home-story-progress" class="mode-stat mono">電筒 Lv.1</span>
+            </div>
+            <h2 class="mode-card-title">故事模式</h2>
+            <p class="mode-card-desc">升級白光電筒、抽取 R–UR 光學鏡片並強化等級，突破高壓電量關卡。</p>
+          </button>
+        </div>
+
+        <div class="sub-nav-row">
+          <button id="btn-go-armory" class="secondary-btn">
+            <span class="btn-icon">⚙</span>
+            <span>電筒與鏡片工坊</span>
+          </button>
+          <button id="btn-go-gacha" class="secondary-btn secondary-accent">
+            <span class="btn-icon">✦</span>
+            <span>光學抽蛋機</span>
+          </button>
+        </div>
+
+        <div class="utility-row">
+          <button id="btn-open-guide" class="text-btn">光學顏色法則說明</button>
+          <span class="sep">·</span>
+          <button id="btn-demo-bonus" class="text-btn">+ 領取試玩結晶</button>
+          <span class="sep">·</span>
+          <button id="btn-reset-save" class="text-btn text-danger">重設進度</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== CHALLENGE MAP VIEW ==================== -->
+    <section id="view-challenge-map" class="view" aria-label="挑戰模式關卡列表">
+      <header class="top-nav">
+        <button class="back-btn" data-nav="home">← 返回</button>
+        <div class="top-nav-title">
+          <h2>挑戰模式</h2>
+          <span class="top-nav-sub">純解謎 · 零數值 · 100 關架構</span>
+        </div>
+        <div id="challenge-stars-total" class="mono nav-badge">★ 0</div>
+      </header>
+      <main class="scroll-content">
+        <div class="section-label">Demo 可玩關卡（第 1–12 關）</div>
+        <div id="challenge-grid" class="stage-grid"></div>
+        <div class="section-label roadmap-label">正式版擴展關卡（第 13–100 關）</div>
+        <div id="challenge-roadmap" class="roadmap-box"></div>
+      </main>
+    </section>
+
+    <!-- ==================== STORY MAP VIEW ==================== -->
+    <section id="view-story-map" class="view" aria-label="故事模式章節">
+      <header class="top-nav">
+        <button class="back-btn" data-nav="home">← 返回</button>
+        <div class="top-nav-title">
+          <h2>故事模式 · 第 1 章</h2>
+          <span class="top-nav-sub">暗影實驗室 · 育成與抽蛋驗證</span>
+        </div>
+        <div class="currency-mini">
+          <span class="chip-dot chip-coin"></span><span id="story-coins" class="mono">0</span>
+        </div>
+      </header>
+      <main class="scroll-content">
+        <div class="loadout-summary">
+          <div class="loadout-metrics">
+            <div>
+              <div class="metric-label">目前光學戰力</div>
+              <div id="story-power" class="metric-value mono">0</div>
+            </div>
+            <div>
+              <div class="metric-label">白光電筒</div>
+              <div id="story-flashlight-stat" class="metric-sub mono">Lv.1 · 36 DPS · 6.0s</div>
+            </div>
+          </div>
+          <div class="loadout-actions">
+            <button id="btn-story-to-armory" class="small-btn">工坊／換鏡</button>
+            <button id="btn-story-to-gacha" class="small-btn small-btn-accent">抽蛋強化</button>
+          </div>
+          <div id="story-equipped-strip" class="equipped-strip"></div>
+        </div>
+        <div class="section-label">關卡列表（後期需升電筒或抽高階鏡先夠電通關）</div>
+        <div id="story-stage-list" class="story-list"></div>
+      </main>
+    </section>
+
+    <!-- ==================== ARMORY / UPGRADE VIEW ==================== -->
+    <section id="view-armory" class="view" aria-label="工坊與升級">
+      <header class="top-nav">
+        <button class="back-btn" data-nav="home">← 返回</button>
+        <div class="top-nav-title">
+          <h2>光學工坊</h2>
+          <span class="top-nav-sub">升級白光電筒 · 裝備與強化鏡片</span>
+        </div>
+        <div class="currency-mini">
+          <span class="chip-dot chip-coin"></span><span id="armory-coins" class="mono">0</span>
+        </div>
+      </header>
+      <main class="scroll-content">
+        <div class="flashlight-panel">
+          <div class="fl-head">
+            <div>
+              <div class="fl-kicker">MAIN CANNON</div>
+              <h3 id="armory-fl-title">白光圓周電筒 Lv.1</h3>
+            </div>
+            <button id="btn-upgrade-flashlight" class="primary-small-btn">升級</button>
+          </div>
+          <div class="fl-stats-row">
+            <div class="fl-stat-cell">
+              <span class="metric-label">每秒基礎傷害</span>
+              <span id="armory-fl-dps" class="mono fl-stat-val">36</span>
+            </div>
+            <div class="fl-stat-cell">
+              <span class="metric-label">最大電量時間</span>
+              <span id="armory-fl-bat" class="mono fl-stat-val">6.0s</span>
+            </div>
+            <div class="fl-stat-cell">
+              <span class="metric-label">已裝備鏡片</span>
+              <span id="armory-equip-count" class="mono fl-stat-val">4 / 6</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">持有鏡片（故事模式最多帶 6 塊上陣）</div>
+        <div id="armory-inventory" class="inventory-list"></div>
+      </main>
+    </section>
+
+    <!-- ==================== GACHA VIEW ==================== -->
+    <section id="view-gacha" class="view" aria-label="光學抽蛋機">
+      <header class="top-nav">
+        <button class="back-btn" data-nav="home">← 返回</button>
+        <div class="top-nav-title">
+          <h2>光學抽蛋機</h2>
+          <span class="top-nav-sub">抽取 R / SR / SSR / UR 高精度光學元件</span>
+        </div>
+        <div class="currency-mini">
+          <span class="chip-dot chip-gem"></span><span id="gacha-gems" class="mono">0</span>
+        </div>
+      </header>
+      <main class="scroll-content gacha-main">
+        <div class="gacha-banner">
+          <div class="gacha-prism-art" aria-hidden="true">
+            <div class="gacha-ring"></div>
+            <div class="gacha-core">✦</div>
+          </div>
+          <h3>光譜晶體限定池</h3>
+          <p>高階鏡片具備低損耗鍍膜與倍數增幅，顯著提升故事模式輸出並節省電筒電量。</p>
+          <div class="rate-table mono">
+            <span class="rate-ur">UR 3%</span>
+            <span class="rate-ssr">SSR 12%</span>
+            <span class="rate-sr">SR 30%</span>
+            <span class="rate-r">R 55%</span>
+          </div>
+          <div id="gacha-pity" class="pity-note mono">距離 SSR+ 保底還差 20 抽</div>
+        </div>
+
+        <div class="gacha-buttons">
+          <button id="btn-pull-1" class="gacha-btn">
+            <span class="gacha-btn-title">單次抽取</span>
+            <span class="gacha-btn-cost mono">160 結晶</span>
+          </button>
+          <button id="btn-pull-10" class="gacha-btn gacha-btn-ten">
+            <span class="gacha-btn-title">十連抽取（保底 SR+）</span>
+            <span class="gacha-btn-cost mono">1440 結晶</span>
+          </button>
+        </div>
+
+        <div id="gacha-results-wrap" class="gacha-results-wrap hidden">
+          <div class="section-label">本次抽取結果</div>
+          <div id="gacha-results" class="gacha-results-grid"></div>
+        </div>
+
+        <div class="gacha-demo-bar">
+          <button id="btn-gacha-demo-gems" class="text-btn">+ 領取 1600 試玩結晶（方便測試十連）</button>
+          <button id="btn-gacha-to-armory" class="text-btn">前往工坊裝備 →</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== BATTLE VIEW ==================== -->
+    <section id="view-battle" class="view view-battle" aria-label="圓形光學戰場">
+      <header class="battle-top">
+        <div class="battle-top-row">
+          <button id="btn-battle-exit" class="icon-btn" aria-label="離開關卡">←</button>
+          <div class="battle-title-block">
+            <div id="battle-stage-title" class="battle-stage-title">挑戰 01 · 初見光束</div>
+            <div id="battle-stage-sub" class="battle-stage-sub">拖動外圈電筒瞄準圓心</div>
+          </div>
+          <div class="battle-top-actions">
+            <button id="btn-battle-hint" class="icon-btn" aria-label="關卡提示" title="提示與法則">?</button>
+            <button id="btn-battle-reset" class="icon-btn" aria-label="重置本關" title="重置">↺</button>
+          </div>
+        </div>
+
+        <div class="battery-hud">
+          <div class="battery-meta">
+            <span class="battery-label">⚡ 電筒電量</span>
+            <span id="battle-angle-readout" class="mono angle-readout">電筒 270°</span>
+            <span id="battle-battery-text" class="mono battery-val">5.0s / 5.0s</span>
+          </div>
+          <div class="battery-track">
+            <div id="battle-battery-fill" class="battery-fill" style="width: 100%"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="arena-wrap">
+        <canvas id="arena-canvas" aria-label="圓形光學戰場畫布"></canvas>
+        <div id="battle-status-pill" class="status-banner">佈陣模式：拖動外圈電筒或擺放鏡片</div>
+      </div>
+
+      <!-- Fine-tune bar appears when an optic is selected while flashlight is OFF -->
+      <div id="finetune-bar" class="finetune-bar hidden">
+        <div class="ft-top">
+          <span id="ft-name" class="ft-name">平面鏡</span>
+          <span id="ft-deg" class="mono ft-deg">45°</span>
+          <button id="ft-remove" class="ft-remove-btn">收回鏡片</button>
+        </div>
+        <div class="ft-controls">
+          <button id="ft-dec5" class="ft-nudge mono">-5°</button>
+          <button id="ft-dec1" class="ft-nudge mono">-1°</button>
+          <input id="ft-slider" type="range" min="0" max="359" value="0" aria-label="調整鏡片角度" />
+          <button id="ft-inc1" class="ft-nudge mono">+1°</button>
+          <button id="ft-inc5" class="ft-nudge mono">+5°</button>
+        </div>
+      </div>
+
+      <footer class="battle-dock">
+        <div id="optics-tray" class="optics-tray" aria-label="可用光學元件"></div>
+        <div class="power-row">
+          <button id="btn-power-toggle" class="power-btn power-off">
+            <span class="power-dot"></span>
+            <span id="power-btn-label">開燈射擊（消耗電力）</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div id="modal-card" class="modal-card">
+        <h3 id="modal-title" class="modal-title"></h3>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-actions" class="modal-actions"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
